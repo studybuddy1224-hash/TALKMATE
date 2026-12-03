@@ -1,0 +1,6 @@
+{
+  "name": "TalkMate",
+  "description": "Every Child Deserves a Voice — an offline-friendly, multilingual AAC communication app designed for autistic children and children with speech difficulties, featuring Child Mode, Parent Mode, My World photo cards, Routine Change Alerts, and Communication Passport.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

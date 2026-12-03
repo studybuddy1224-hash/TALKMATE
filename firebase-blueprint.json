@@ -1,0 +1,466 @@
+{
+  "entities": {
+    "ParentAccount": {
+      "title": "ParentAccount",
+      "description": "Authenticated parent account linking child profiles. Timestamps use FieldValue.serverTimestamp().",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the parent." },
+        "displayName": { "type": "string", "description": "Parent display name." },
+        "email": { "type": "string", "description": "Parent email address." },
+        "activeChildId": { "type": "string", "description": "Currently selected child profile ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Child profile and Communication Passport associated with a parent account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "nickname": { "type": "string" },
+        "age": { "type": "string" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactPhone": { "type": "string" },
+        "communicationStyle": { "type": "string" },
+        "sensoryComforts": { "type": "string" },
+        "dislikesTriggers": { "type": "string" },
+        "bestWaysToHelp": { "type": "string" },
+        "medicalNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Parent-configured theme, language, voice, SOS, SMS backend, and sound monitor preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "highContrastMode": { "type": "boolean" },
+        "showEnglishSubtitle": { "type": "boolean" },
+        "speechRate": { "type": "number" },
+        "speechPitch": { "type": "number" },
+        "autoSpeakOnTap": { "type": "boolean" },
+        "largeTextMode": { "type": "boolean" },
+        "calmReducedMotion": { "type": "boolean" },
+        "showQuickResponseBar": { "type": "boolean" },
+        "lockLanguageInChildMode": { "type": "boolean" },
+        "activeContextKey": { "type": "string" },
+        "pinEnabled": { "type": "boolean" },
+        "parentPin": { "type": "string" },
+        "schoolTeacherNotes": { "type": "string" },
+        "sosEnabledInChildMode": { "type": "boolean" },
+        "sosDefaultMessage": { "type": "string" },
+        "sosShareLocation": { "type": "boolean" },
+        "sosCountdownSeconds": { "type": "integer" },
+        "elevenLabsEnabled": { "type": "boolean" },
+        "elevenLabsBackendUrl": { "type": "string" },
+        "elevenLabsVoiceId": { "type": "string" },
+        "elevenLabsVoiceName": { "type": "string" },
+        "elevenLabsLanguageCode": { "type": "string" },
+        "elevenLabsSpeed": { "type": "number" },
+        "elevenLabsStability": { "type": "number" },
+        "elevenLabsSimilarity": { "type": "number" },
+        "smsBackendUrl": { "type": "string" },
+        "smsIncludeLocation": { "type": "boolean" },
+        "autoSmsOnSymbolTapEnabled": { "type": "boolean" },
+        "autoSmsCooldownSeconds": { "type": "integer" },
+        "soundMonitorThresholdDb": { "type": "integer" },
+        "soundMonitorSensitivity": { "type": "number" },
+        "soundMonitorAlertsEnabled": { "type": "boolean" },
+        "buzzerEnabled": { "type": "boolean" },
+        "buzzerAllSymbolsEnabled": { "type": "boolean" },
+        "buzzerDeviceName": { "type": "string" },
+        "buzzerDeviceAddress": { "type": "string" },
+        "buzzerLastConnectedAt": { "type": "integer" },
+        "buzzerVolume": { "type": "integer" },
+        "buzzerDurationMs": { "type": "integer" },
+        "buzzerDefaultPattern": { "type": "string", "enum": ["PULSE", "DOUBLE_CHIME", "URGENT_BEACON", "CALM_WAVE"] },
+        "buzzerQuietHoursEnabled": { "type": "boolean" },
+        "buzzerQuietStartMinutes": { "type": "integer" },
+        "buzzerQuietEndMinutes": { "type": "integer" },
+        "autoHardwareAlertsEnabled": { "type": "boolean" },
+        "ledYellowEnabled": { "type": "boolean" },
+        "ledGreenEnabled": { "type": "boolean" },
+        "ledBlueEnabled": { "type": "boolean" },
+        "ledRedEnabled": { "type": "boolean" },
+        "hardwareQuietModeEnabled": { "type": "boolean" },
+        "sosPriorityModeEnabled": { "type": "boolean" },
+        "hardwareTestModeEnabled": { "type": "boolean" },
+        "preferredTargetDeviceAddress": { "type": "string" },
+        "preferredTargetDeviceName": { "type": "string" },
+        "esp32BuzzerPin": { "type": "integer" },
+        "animationIntensity": { "type": "string", "enum": ["OFF", "SUBTLE", "CINEMATIC"] },
+        "childMusicEnabled": { "type": "boolean" },
+        "musicBackgroundPlayback": { "type": "boolean" },
+        "musicVolume": { "type": "number" },
+        "musicRepeatMode": { "type": "string", "enum": ["OFF", "ONE", "ALL"] },
+        "musicShuffleEnabled": { "type": "boolean" },
+        "musicDefaultCategory": { "type": "string" },
+        "musicSleepTimerMinutes": { "type": "integer" },
+        "hapticEnabled": { "type": "boolean" },
+        "hapticStrength": { "type": "string", "enum": ["OFF", "GENTLE", "MEDIUM", "STRONG"] },
+        "hapticLevel": { "type": "number" },
+        "osDesignStyle": { "type": "string", "enum": ["IOS", "ANDROID", "FUSION"] },
+        "symbolSizePreset": { "type": "string", "enum": ["COMPACT", "STANDARD", "LARGE"] },
+        "symbolSpacingPreset": { "type": "string", "enum": ["COMPACT", "STANDARD", "RELAXED"] },
+        "recentSymbolIdsCsv": { "type": "string" },
+        "childGamesEnabled": { "type": "boolean" },
+        "spotifyEnabled": { "type": "boolean" },
+        "favoriteGameIdsCsv": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "languageCode", "themeMode", "createdAt", "updatedAt"]
+    },
+    "CustomSymbol": {
+      "title": "CustomSymbol",
+      "description": "Parent-created or customized communication symbol with multilingual labels and spoken messages.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "labelEn": { "type": "string" },
+        "labelTe": { "type": "string" },
+        "labelHi": { "type": "string" },
+        "labelKn": { "type": "string" },
+        "labelTa": { "type": "string" },
+        "labelMl": { "type": "string" },
+        "labelEs": { "type": "string" },
+        "labelFr": { "type": "string" },
+        "spokenEn": { "type": "string" },
+        "spokenTe": { "type": "string" },
+        "spokenHi": { "type": "string" },
+        "spokenKn": { "type": "string" },
+        "spokenTa": { "type": "string" },
+        "spokenMl": { "type": "string" },
+        "spokenEs": { "type": "string" },
+        "spokenFr": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "accentPresetKey": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "categoryKey", "labelEn", "spokenEn", "createdAt", "updatedAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Trusted emergency contact for SOS and SMS alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "relationship": { "type": "string" },
+        "primaryContact": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "receiveAutoSms": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "countryCode", "phoneNumber", "createdAt", "updatedAt"]
+    },
+    "SmsNotificationLog": {
+      "title": "SmsNotificationLog",
+      "description": "Audit log of SMS notification dispatch attempts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contactName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "message": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["PENDING", "SENT", "DELIVERED", "FAILED"] },
+        "providerResponse": { "type": "string" },
+        "providerMessageId": { "type": "string" },
+        "symbolId": { "type": "string" },
+        "symbolLabel": { "type": "string" },
+        "autoTriggered": { "type": "boolean" },
+        "emergency": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contactName", "phoneNumber", "message", "deliveryStatus", "createdAt"]
+    },
+    "SymbolSmsRule": {
+      "title": "SymbolSmsRule",
+      "description": "Per-symbol automatic SMS toggle and custom message template.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbolId": { "type": "string" },
+        "symbolLabel": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "customMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbolId", "symbolLabel", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "CategorySmsRule": {
+      "title": "CategorySmsRule",
+      "description": "Category-wide automatic SMS enable/disable toggle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "SoundAlertLog": {
+      "title": "SoundAlertLog",
+      "description": "On-device sound activity detection alert history (no raw audio stored).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "alertType": { "type": "string" },
+        "decibelLevel": { "type": "integer" },
+        "thresholdDb": { "type": "integer" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "alertType", "decibelLevel", "thresholdDb", "summary", "createdAt"]
+    },
+    "SurveySubmission": {
+      "title": "SurveySubmission",
+      "description": "Parent satisfaction, usability, voice, and accessibility survey responses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "surveyType": { "type": "string" },
+        "rating": { "type": "integer" },
+        "multipleChoiceAnswer": { "type": "string" },
+        "writtenFeedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "surveyType", "rating", "createdAt"]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "Parent bug reports, feature suggestions, and voice/translation/accessibility feedback.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "description", "status", "createdAt"]
+    },
+    "SymbolBuzzerRule": {
+      "title": "SymbolBuzzerRule",
+      "description": "Per-symbol external BLE buzzer enable/disable toggle and pattern override.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbolId": { "type": "string" },
+        "symbolLabel": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "patternOverride": { "type": "string" },
+        "ledOverride": { "type": "string" },
+        "buzzerMode": { "type": "string", "enum": ["AUTO", "ON", "OFF"] },
+        "targetDeviceAddress": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbolId", "symbolLabel", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "CategoryBuzzerRule": {
+      "title": "CategoryBuzzerRule",
+      "description": "Category-wide external BLE buzzer alert toggle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "BuzzerAlertLog": {
+      "title": "BuzzerAlertLog",
+      "description": "Audit log of external BLE buzzer alert dispatches and skips/failures.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbolId": { "type": "string" },
+        "symbolLabel": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "pattern": { "type": "string" },
+        "status": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbolId", "symbolLabel", "status", "createdAt"]
+    },
+    "SavedExternalDevice": {
+      "title": "SavedExternalDevice",
+      "description": "Persisted paired/connected external device record and target preference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "address": { "type": "string" },
+        "name": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "protocolHint": { "type": "string" },
+        "lastConnectedAt": { "type": "integer" },
+        "batteryPercent": { "type": "integer" },
+        "rssiDbm": { "type": "integer" },
+        "isPreferredTarget": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "address", "name", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "MusicTrack": {
+      "title": "MusicTrack",
+      "description": "TalkMate Music Centre audio track metadata and favorite/play-count preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "trackId": { "type": "string" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["BUNDLED_CALM", "LOCAL_SAF"] },
+        "uriOrPath": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "isFavorite": { "type": "boolean" },
+        "playCount": { "type": "integer" },
+        "lastPlayedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "trackId", "title", "categoryKey", "createdAt", "updatedAt"]
+    },
+    "MusicPlaylist": {
+      "title": "MusicPlaylist",
+      "description": "Parent-managed Music Centre playlist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "playlistId": { "type": "integer" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "trackIdsCsv": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playlistId", "name", "createdAt", "updatedAt"]
+    },
+    "SpotifyLink": {
+      "title": "SpotifyLink",
+      "description": "Parent-approved Spotify playlist, track, or album link and embed preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "linkId": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "categoryKey": { "type": "string" },
+        "spotifyUrl": { "type": "string" },
+        "embedUrl": { "type": "string" },
+        "contentType": { "type": "string" },
+        "isFavorite": { "type": "boolean" },
+        "isParentApproved": { "type": "boolean" },
+        "playCount": { "type": "integer" },
+        "lastPlayedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "linkId", "title", "spotifyUrl", "embedUrl", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ParentAccount" },
+      "description": "Authenticated parent account document."
+    },
+    "/users/{userId}/childProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Child profiles associated with the authenticated parent."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Parent preferences, theme, language, voice, SOS, SMS, and sound monitor config."
+    },
+    "/users/{userId}/customSymbols/{symbolId}": {
+      "schema": { "$ref": "#/entities/CustomSymbol" },
+      "description": "Parent-managed custom communication symbols."
+    },
+    "/users/{userId}/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Trusted emergency contacts."
+    },
+    "/users/{userId}/smsLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SmsNotificationLog" },
+      "description": "SMS notification dispatch audit log."
+    },
+    "/users/{userId}/symbolSmsRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/SymbolSmsRule" },
+      "description": "Per-symbol automatic SMS configuration rules."
+    },
+    "/users/{userId}/categorySmsRules/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategorySmsRule" },
+      "description": "Per-category automatic SMS configuration toggles."
+    },
+    "/users/{userId}/soundAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SoundAlertLog" },
+      "description": "Room sound monitor alert history."
+    },
+    "/users/{userId}/surveys/{surveyId}": {
+      "schema": { "$ref": "#/entities/SurveySubmission" },
+      "description": "Parent survey submissions."
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackItem" },
+      "description": "Feedback Centre submissions."
+    },
+    "/users/{userId}/symbolBuzzerRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/SymbolBuzzerRule" },
+      "description": "Per-symbol external BLE buzzer rules."
+    },
+    "/users/{userId}/categoryBuzzerRules/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryBuzzerRule" },
+      "description": "Category-wide external BLE buzzer rules."
+    },
+    "/users/{userId}/buzzerLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BuzzerAlertLog" },
+      "description": "External BLE buzzer alert history logs."
+    },
+    "/users/{userId}/savedExternalDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/SavedExternalDevice" },
+      "description": "Saved external Bluetooth, ESP32, audio, and accessibility devices."
+    },
+    "/users/{userId}/musicTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/MusicTrack" },
+      "description": "Music Centre track preferences, favorites, and imported local track metadata."
+    },
+    "/users/{userId}/musicPlaylists/{playlistId}": {
+      "schema": { "$ref": "#/entities/MusicPlaylist" },
+      "description": "Music Centre parent-managed calming playlists."
+    },
+    "/users/{userId}/spotifyLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/SpotifyLink" },
+      "description": "Music Centre parent-approved Spotify playlist/track embed links."
+    }
+  }
+}

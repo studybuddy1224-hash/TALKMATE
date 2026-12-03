@@ -1,0 +1,685 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // 1. ParentAccount
+    function isValidParentAccount(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             isOptString(data, 'email', 160) &&
+             isOptString(data, 'activeChildId', 128) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 2. ChildProfile
+    function isValidChildProfile(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isOptString(data, 'nickname', 60) &&
+             isOptString(data, 'age', 20) &&
+             isOptString(data, 'emergencyContactName', 80) &&
+             isOptString(data, 'emergencyContactPhone', 32) &&
+             isOptString(data, 'communicationStyle', 400) &&
+             isOptString(data, 'sensoryComforts', 400) &&
+             isOptString(data, 'dislikesTriggers', 400) &&
+             isOptString(data, 'bestWaysToHelp', 400) &&
+             isOptString(data, 'medicalNotes', 400) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 3. UserSettings
+    function isValidUserSettings(data, userId) {
+      return data.userId == userId &&
+             data.languageCode in ['en', 'hi', 'te', 'kn', 'ta', 'ml', 'es', 'fr'] &&
+             data.themeMode in ['DARK', 'LIGHT', 'SYSTEM'] &&
+             (!('speechRate' in data) || (data.speechRate >= 0.4 && data.speechRate <= 2.0)) &&
+             (!('pinEnabled' in data) || data.pinEnabled is bool) &&
+             (!('parentPin' in data) || (data.parentPin is string && data.parentPin.size() <= 12)) &&
+             (!('schoolTeacherNotes' in data) || (data.schoolTeacherNotes is string && data.schoolTeacherNotes.size() <= 500)) &&
+             (!('sosEnabledInChildMode' in data) || data.sosEnabledInChildMode is bool) &&
+             (!('sosDefaultMessage' in data) || (data.sosDefaultMessage is string && data.sosDefaultMessage.size() <= 320)) &&
+             (!('sosShareLocation' in data) || data.sosShareLocation is bool) &&
+             (!('sosCountdownSeconds' in data) || (data.sosCountdownSeconds >= 3 && data.sosCountdownSeconds <= 15)) &&
+             (!('elevenLabsEnabled' in data) || data.elevenLabsEnabled is bool) &&
+             (!('elevenLabsBackendUrl' in data) || (data.elevenLabsBackendUrl is string && data.elevenLabsBackendUrl.size() <= 300)) &&
+             (!('elevenLabsVoiceId' in data) || (data.elevenLabsVoiceId is string && data.elevenLabsVoiceId.size() <= 100)) &&
+             (!('smsBackendUrl' in data) || (data.smsBackendUrl is string && data.smsBackendUrl.size() <= 300)) &&
+             (!('smsIncludeLocation' in data) || data.smsIncludeLocation is bool) &&
+             (!('autoSmsOnSymbolTapEnabled' in data) || data.autoSmsOnSymbolTapEnabled is bool) &&
+             (!('autoSmsCooldownSeconds' in data) || (data.autoSmsCooldownSeconds >= 5 && data.autoSmsCooldownSeconds <= 300)) &&
+             (!('soundMonitorThresholdDb' in data) || (data.soundMonitorThresholdDb >= 30 && data.soundMonitorThresholdDb <= 110)) &&
+             (!('buzzerEnabled' in data) || data.buzzerEnabled is bool) &&
+             (!('buzzerVolume' in data) || (data.buzzerVolume >= 10 && data.buzzerVolume <= 100)) &&
+             (!('buzzerDurationMs' in data) || (data.buzzerDurationMs >= 300 && data.buzzerDurationMs <= 5000)) &&
+             (!('buzzerDefaultPattern' in data) || data.buzzerDefaultPattern in ['PULSE', 'DOUBLE_CHIME', 'URGENT_BEACON', 'CALM_WAVE']) &&
+             (!('autoHardwareAlertsEnabled' in data) || data.autoHardwareAlertsEnabled is bool) &&
+             (!('esp32BuzzerPin' in data) || (data.esp32BuzzerPin >= 1 && data.esp32BuzzerPin <= 39)) &&
+             (!('animationIntensity' in data) || data.animationIntensity in ['OFF', 'SUBTLE', 'CINEMATIC']) &&
+             (!('musicRepeatMode' in data) || data.musicRepeatMode in ['OFF', 'ONE', 'ALL']) &&
+             (!('hapticStrength' in data) || data.hapticStrength in ['OFF', 'GENTLE', 'MEDIUM', 'STRONG']) &&
+             (!('osDesignStyle' in data) || data.osDesignStyle in ['IOS', 'ANDROID', 'FUSION']) &&
+             (!('symbolSizePreset' in data) || data.symbolSizePreset in ['COMPACT', 'STANDARD', 'LARGE']) &&
+             (!('symbolSpacingPreset' in data) || data.symbolSpacingPreset in ['COMPACT', 'STANDARD', 'RELAXED']) &&
+             (!('recentSymbolIdsCsv' in data) || (data.recentSymbolIdsCsv is string && data.recentSymbolIdsCsv.size() <= 500)) &&
+             (!('childGamesEnabled' in data) || data.childGamesEnabled is bool) &&
+             (!('spotifyEnabled' in data) || data.spotifyEnabled is bool) &&
+             (!('favoriteGameIdsCsv' in data) || (data.favoriteGameIdsCsv is string && data.favoriteGameIdsCsv.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 4. CustomSymbol
+    function isValidCustomSymbol(data, userId) {
+      return data.userId == userId &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 40 &&
+             data.labelEn is string && data.labelEn.size() >= 1 && data.labelEn.size() <= 80 &&
+             data.spokenEn is string && data.spokenEn.size() >= 1 && data.spokenEn.size() <= 240 &&
+             isOptString(data, 'labelTe', 80) && isOptString(data, 'labelHi', 80) &&
+             isOptString(data, 'labelKn', 80) && isOptString(data, 'labelTa', 80) &&
+             isOptString(data, 'labelMl', 80) && isOptString(data, 'labelEs', 80) && isOptString(data, 'labelFr', 80) &&
+             isOptString(data, 'spokenTe', 240) && isOptString(data, 'spokenHi', 240) &&
+             isOptString(data, 'spokenKn', 240) && isOptString(data, 'spokenTa', 240) &&
+             isOptString(data, 'spokenMl', 240) && isOptString(data, 'spokenEs', 240) && isOptString(data, 'spokenFr', 240) &&
+             isOptString(data, 'iconKey', 40) &&
+             isOptString(data, 'accentPresetKey', 32) &&
+             (!('favorite' in data) || data.favorite is bool) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 5. EmergencyContact
+    function isValidEmergencyContact(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.countryCode is string && data.countryCode.size() >= 1 && data.countryCode.size() <= 8 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 5 && data.phoneNumber.size() <= 24 &&
+             isOptString(data, 'relationship', 60) &&
+             (!('primaryContact' in data) || data.primaryContact is bool) &&
+             (!('verified' in data) || data.verified is bool) &&
+             (!('receiveAutoSms' in data) || data.receiveAutoSms is bool) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 6. SmsNotificationLog
+    function isValidSmsNotificationLog(data, userId) {
+      return data.userId == userId &&
+             data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 80 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 4 && data.phoneNumber.size() <= 32 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.deliveryStatus is string && data.deliveryStatus in ['PENDING', 'SENT', 'DELIVERED', 'FAILED'] &&
+             isOptString(data, 'providerResponse', 400) &&
+             isOptString(data, 'providerMessageId', 128) &&
+             isOptString(data, 'symbolId', 80) &&
+             isOptString(data, 'symbolLabel', 80) &&
+             (!('autoTriggered' in data) || data.autoTriggered is bool) &&
+             (!('emergency' in data) || data.emergency is bool) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 6b. SymbolSmsRule
+    function isValidSymbolSmsRule(data, userId) {
+      return data.userId == userId &&
+             data.symbolId is string && data.symbolId.size() >= 1 && data.symbolId.size() <= 80 &&
+             data.symbolLabel is string && data.symbolLabel.size() >= 1 && data.symbolLabel.size() <= 80 &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 40 &&
+             (!('enabled' in data) || data.enabled is bool) &&
+             isOptString(data, 'customMessage', 450) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 6c. CategorySmsRule
+    function isValidCategorySmsRule(data, userId) {
+      return data.userId == userId &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 40 &&
+             (!('enabled' in data) || data.enabled is bool) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 7. SoundAlertLog
+    function isValidSoundAlertLog(data, userId) {
+      return data.userId == userId &&
+             data.alertType is string && data.alertType.size() >= 1 && data.alertType.size() <= 60 &&
+             data.decibelLevel is int && data.decibelLevel >= 0 && data.decibelLevel <= 160 &&
+             data.thresholdDb is int && data.thresholdDb >= 20 && data.thresholdDb <= 130 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 8. SurveySubmission
+    function isValidSurveySubmission(data, userId) {
+      return data.userId == userId &&
+             data.surveyType is string && data.surveyType.size() >= 1 && data.surveyType.size() <= 80 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             isOptString(data, 'multipleChoiceAnswer', 160) &&
+             isOptString(data, 'writtenFeedback', 800) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 9. FeedbackItem
+    function isValidFeedbackItem(data, userId) {
+      return data.userId == userId &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.description is string && data.description.size() >= 3 && data.description.size() <= 1200 &&
+             isOptString(data, 'attachmentName', 200) &&
+             data.status is string && data.status in ['SUBMITTED'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 10. SymbolBuzzerRule
+    function isValidSymbolBuzzerRule(data, userId) {
+      return data.userId == userId &&
+             data.symbolId is string && data.symbolId.size() >= 1 && data.symbolId.size() <= 80 &&
+             data.symbolLabel is string && data.symbolLabel.size() >= 1 && data.symbolLabel.size() <= 80 &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 40 &&
+             (!('enabled' in data) || data.enabled is bool) &&
+             isOptString(data, 'patternOverride', 32) &&
+             isOptString(data, 'ledOverride', 16) &&
+             (!('buzzerMode' in data) || (data.buzzerMode is string && data.buzzerMode in ['AUTO', 'ON', 'OFF'])) &&
+             isOptString(data, 'targetDeviceAddress', 32) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 11. CategoryBuzzerRule
+    function isValidCategoryBuzzerRule(data, userId) {
+      return data.userId == userId &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 40 &&
+             (!('enabled' in data) || data.enabled is bool) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 12. BuzzerAlertLog
+    function isValidBuzzerAlertLog(data, userId) {
+      return data.userId == userId &&
+             data.symbolId is string && data.symbolId.size() >= 1 && data.symbolId.size() <= 80 &&
+             data.symbolLabel is string && data.symbolLabel.size() >= 1 && data.symbolLabel.size() <= 80 &&
+             isOptString(data, 'categoryKey', 40) &&
+             isOptString(data, 'deviceName', 80) &&
+             isOptString(data, 'pattern', 32) &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 32 &&
+             isOptString(data, 'detail', 240) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 13. SavedExternalDevice
+    function isValidSavedExternalDevice(data, userId) {
+      return data.userId == userId &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 32 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 32 &&
+             isOptString(data, 'protocolHint', 40) &&
+             (!('lastConnectedAt' in data) || (data.lastConnectedAt is int && data.lastConnectedAt >= 0)) &&
+             (!('batteryPercent' in data) || (data.batteryPercent is int && data.batteryPercent >= 0 && data.batteryPercent <= 100)) &&
+             (!('rssiDbm' in data) || (data.rssiDbm is int && data.rssiDbm >= -127 && data.rssiDbm <= 20)) &&
+             (!('isPreferredTarget' in data) || data.isPreferredTarget is bool) &&
+             isOptString(data, 'notes', 240) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 14. MusicTrack
+    function isValidMusicTrack(data, userId) {
+      return data.userId == userId &&
+             data.trackId is string && data.trackId.size() >= 1 && data.trackId.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isOptString(data, 'artist', 80) &&
+             data.categoryKey is string && data.categoryKey.size() >= 1 && data.categoryKey.size() <= 32 &&
+             (!('sourceType' in data) || (data.sourceType is string && data.sourceType in ['BUNDLED_CALM', 'LOCAL_SAF'])) &&
+             isOptString(data, 'uriOrPath', 400) &&
+             (!('durationMs' in data) || (data.durationMs is int && data.durationMs >= 0)) &&
+             (!('isFavorite' in data) || data.isFavorite is bool) &&
+             (!('playCount' in data) || (data.playCount is int && data.playCount >= 0)) &&
+             (!('lastPlayedAt' in data) || (data.lastPlayedAt is int && data.lastPlayedAt >= 0)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 15. MusicPlaylist
+    function isValidMusicPlaylist(data, userId) {
+      return data.userId == userId &&
+             data.playlistId is int && data.playlistId >= 0 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isOptString(data, 'description', 240) &&
+             isOptString(data, 'categoryKey', 32) &&
+             isOptString(data, 'trackIdsCsv', 1000) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 16. SpotifyLink
+    function isValidSpotifyLink(data, userId) {
+      return data.userId == userId &&
+             data.linkId is string && data.linkId.size() >= 1 && data.linkId.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             isOptString(data, 'subtitle', 200) &&
+             isOptString(data, 'categoryKey', 32) &&
+             data.spotifyUrl is string && data.spotifyUrl.matches('^https://open\\.spotify\\.com/.*') && data.spotifyUrl.size() <= 300 &&
+             data.embedUrl is string && data.embedUrl.matches('^https://open\\.spotify\\.com/embed/.*') && data.embedUrl.size() <= 340 &&
+             isOptString(data, 'contentType', 20) &&
+             (!('isFavorite' in data) || data.isFavorite is bool) &&
+             (!('isParentApproved' in data) || data.isParentApproved is bool) &&
+             (!('playCount' in data) || (data.playCount is int && data.playCount >= 0)) &&
+             (!('lastPlayedAt' in data) || (data.lastPlayedAt is int && data.lastPlayedAt >= 0)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'activeChildId', 'createdAt', 'updatedAt']) &&
+                       isValidParentAccount(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidParentAccount(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'activeChildId', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /childProfiles/{profileId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow create: if isOwner(userId) && isValidId(profileId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'nickname', 'age', 'emergencyContactName',
+                           'emergencyContactPhone', 'communicationStyle', 'sensoryComforts',
+                           'dislikesTriggers', 'bestWaysToHelp', 'medicalNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidChildProfile(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(profileId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidChildProfile(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'nickname', 'age', 'emergencyContactName',
+                           'emergencyContactPhone', 'communicationStyle', 'sensoryComforts',
+                           'dislikesTriggers', 'bestWaysToHelp', 'medicalNotes', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      match /settings/{settingId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow create: if isOwner(userId) && isValidId(settingId) &&
+                         request.resource.data.keys().hasOnly([
+                           'userId', 'languageCode', 'themeMode', 'highContrastMode', 'showEnglishSubtitle',
+                           'speechRate', 'speechPitch', 'autoSpeakOnTap', 'largeTextMode', 'calmReducedMotion',
+                           'showQuickResponseBar', 'lockLanguageInChildMode', 'activeContextKey',
+                           'pinEnabled', 'parentPin', 'schoolTeacherNotes',
+                           'sosEnabledInChildMode', 'sosDefaultMessage', 'sosShareLocation', 'sosCountdownSeconds',
+                           'elevenLabsEnabled', 'elevenLabsBackendUrl', 'elevenLabsVoiceId', 'elevenLabsVoiceName',
+                           'elevenLabsLanguageCode', 'elevenLabsSpeed', 'elevenLabsStability', 'elevenLabsSimilarity',
+                           'smsBackendUrl', 'smsIncludeLocation', 'autoSmsOnSymbolTapEnabled', 'autoSmsCooldownSeconds',
+                           'soundMonitorThresholdDb', 'soundMonitorSensitivity', 'soundMonitorAlertsEnabled',
+                           'buzzerEnabled', 'buzzerAllSymbolsEnabled', 'buzzerDeviceName', 'buzzerDeviceAddress',
+                           'buzzerLastConnectedAt', 'buzzerVolume', 'buzzerDurationMs', 'buzzerDefaultPattern',
+                           'buzzerQuietHoursEnabled', 'buzzerQuietStartMinutes', 'buzzerQuietEndMinutes',
+                           'autoHardwareAlertsEnabled', 'ledYellowEnabled', 'ledGreenEnabled', 'ledBlueEnabled',
+                           'ledRedEnabled', 'hardwareQuietModeEnabled', 'sosPriorityModeEnabled', 'hardwareTestModeEnabled',
+                           'preferredTargetDeviceAddress', 'preferredTargetDeviceName', 'esp32BuzzerPin',
+                           'animationIntensity', 'childMusicEnabled', 'musicBackgroundPlayback', 'musicVolume',
+                           'musicRepeatMode', 'musicShuffleEnabled', 'musicDefaultCategory', 'musicSleepTimerMinutes',
+                           'hapticEnabled', 'hapticStrength', 'hapticLevel',
+                           'osDesignStyle', 'symbolSizePreset', 'symbolSpacingPreset', 'recentSymbolIdsCsv',
+                           'childGamesEnabled', 'spotifyEnabled', 'favoriteGameIdsCsv',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserSettings(request.resource.data, userId);
+        allow update: if isOwner(userId) && isValidId(settingId) &&
+                         request.resource.data.userId == resource.data.userId &&
+                         request.resource.data.createdAt == resource.data.createdAt &&
+                         request.resource.data.keys().hasOnly([
+                           'userId', 'languageCode', 'themeMode', 'highContrastMode', 'showEnglishSubtitle',
+                           'speechRate', 'speechPitch', 'autoSpeakOnTap', 'largeTextMode', 'calmReducedMotion',
+                           'showQuickResponseBar', 'lockLanguageInChildMode', 'activeContextKey',
+                           'pinEnabled', 'parentPin', 'schoolTeacherNotes',
+                           'sosEnabledInChildMode', 'sosDefaultMessage', 'sosShareLocation', 'sosCountdownSeconds',
+                           'elevenLabsEnabled', 'elevenLabsBackendUrl', 'elevenLabsVoiceId', 'elevenLabsVoiceName',
+                           'elevenLabsLanguageCode', 'elevenLabsSpeed', 'elevenLabsStability', 'elevenLabsSimilarity',
+                           'smsBackendUrl', 'smsIncludeLocation', 'autoSmsOnSymbolTapEnabled', 'autoSmsCooldownSeconds',
+                           'soundMonitorThresholdDb', 'soundMonitorSensitivity', 'soundMonitorAlertsEnabled',
+                           'buzzerEnabled', 'buzzerAllSymbolsEnabled', 'buzzerDeviceName', 'buzzerDeviceAddress',
+                           'buzzerLastConnectedAt', 'buzzerVolume', 'buzzerDurationMs', 'buzzerDefaultPattern',
+                           'buzzerQuietHoursEnabled', 'buzzerQuietStartMinutes', 'buzzerQuietEndMinutes',
+                           'autoHardwareAlertsEnabled', 'ledYellowEnabled', 'ledGreenEnabled', 'ledBlueEnabled',
+                           'ledRedEnabled', 'hardwareQuietModeEnabled', 'sosPriorityModeEnabled', 'hardwareTestModeEnabled',
+                           'preferredTargetDeviceAddress', 'preferredTargetDeviceName', 'esp32BuzzerPin',
+                           'animationIntensity', 'childMusicEnabled', 'musicBackgroundPlayback', 'musicVolume',
+                           'musicRepeatMode', 'musicShuffleEnabled', 'musicDefaultCategory', 'musicSleepTimerMinutes',
+                           'hapticEnabled', 'hapticStrength', 'hapticLevel',
+                           'osDesignStyle', 'symbolSizePreset', 'symbolSpacingPreset', 'recentSymbolIdsCsv',
+                           'childGamesEnabled', 'spotifyEnabled', 'favoriteGameIdsCsv',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserSettings(request.resource.data, userId);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /customSymbols/{symbolId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(symbolId);
+        allow create: if isOwner(userId) && isValidId(symbolId) &&
+                         incoming().keys().hasAll(['userId', 'categoryKey', 'labelEn', 'spokenEn', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'categoryKey', 'labelEn', 'labelTe', 'labelHi', 'labelKn',
+                           'labelTa', 'labelMl', 'labelEs', 'labelFr',
+                           'spokenEn', 'spokenTe', 'spokenHi', 'spokenKn',
+                           'spokenTa', 'spokenMl', 'spokenEs', 'spokenFr',
+                           'iconKey', 'accentPresetKey', 'favorite', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomSymbol(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(symbolId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCustomSymbol(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'categoryKey', 'labelEn', 'labelTe', 'labelHi', 'labelKn',
+                           'labelTa', 'labelMl', 'labelEs', 'labelFr',
+                           'spokenEn', 'spokenTe', 'spokenHi', 'spokenKn',
+                           'spokenTa', 'spokenMl', 'spokenEs', 'spokenFr',
+                           'iconKey', 'accentPresetKey', 'favorite', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(symbolId);
+      }
+
+      match /emergencyContacts/{contactId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow create: if isOwner(userId) && isValidId(contactId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'countryCode', 'phoneNumber', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'countryCode', 'phoneNumber', 'relationship',
+                           'primaryContact', 'verified', 'receiveAutoSms', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidEmergencyContact(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(contactId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidEmergencyContact(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'countryCode', 'phoneNumber', 'relationship',
+                           'primaryContact', 'verified', 'receiveAutoSms', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(contactId);
+      }
+
+      match /smsLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'contactName', 'phoneNumber', 'message', 'deliveryStatus', 'createdAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'contactName', 'phoneNumber', 'message',
+                           'deliveryStatus', 'providerResponse', 'providerMessageId',
+                           'symbolId', 'symbolLabel', 'autoTriggered', 'emergency', 'createdAt'
+                         ]) &&
+                         isValidSmsNotificationLog(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(logId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSmsNotificationLog(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'providerResponse', 'providerMessageId']);
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /symbolSmsRules/{ruleId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(ruleId);
+        allow create: if isOwner(userId) && isValidId(ruleId) &&
+                         incoming().keys().hasAll(['userId', 'symbolId', 'symbolLabel', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'symbolId', 'symbolLabel', 'categoryKey',
+                           'enabled', 'customMessage', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSymbolSmsRule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(ruleId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSymbolSmsRule(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'symbolId', 'symbolLabel', 'categoryKey', 'enabled', 'customMessage', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(ruleId);
+      }
+
+      match /categorySmsRules/{categoryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(categoryId);
+        allow create: if isOwner(userId) && isValidId(categoryId) &&
+                         incoming().keys().hasAll(['userId', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'categoryKey', 'enabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCategorySmsRule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(categoryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCategorySmsRule(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'categoryKey', 'enabled', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(categoryId);
+      }
+
+      match /soundAlerts/{alertId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow create: if isOwner(userId) && isValidId(alertId) &&
+                         incoming().keys().hasAll(['userId', 'alertType', 'decibelLevel', 'thresholdDb', 'summary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'alertType', 'decibelLevel', 'thresholdDb', 'summary', 'createdAt']) &&
+                         isValidSoundAlertLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /surveys/{surveyId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(surveyId);
+        allow create: if isOwner(userId) && isValidId(surveyId) &&
+                         incoming().keys().hasAll(['userId', 'surveyType', 'rating', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'surveyType', 'rating', 'multipleChoiceAnswer', 'writtenFeedback', 'createdAt']) &&
+                         isValidSurveySubmission(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(surveyId);
+      }
+
+      match /feedback/{feedbackId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(feedbackId);
+        allow create: if isOwner(userId) && isValidId(feedbackId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'description', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'description', 'attachmentName', 'status', 'createdAt']) &&
+                         isValidFeedbackItem(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(feedbackId);
+      }
+
+      match /symbolBuzzerRules/{ruleId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(ruleId);
+        allow create: if isOwner(userId) && isValidId(ruleId) &&
+                         incoming().keys().hasAll(['userId', 'symbolId', 'symbolLabel', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'symbolId', 'symbolLabel', 'categoryKey',
+                           'enabled', 'patternOverride', 'ledOverride', 'buzzerMode', 'targetDeviceAddress', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSymbolBuzzerRule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(ruleId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSymbolBuzzerRule(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'symbolId', 'symbolLabel', 'categoryKey', 'enabled', 'patternOverride',
+                           'ledOverride', 'buzzerMode', 'targetDeviceAddress', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(ruleId);
+      }
+
+      match /categoryBuzzerRules/{categoryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(categoryId);
+        allow create: if isOwner(userId) && isValidId(categoryId) &&
+                         incoming().keys().hasAll(['userId', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'categoryKey', 'enabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCategoryBuzzerRule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(categoryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCategoryBuzzerRule(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'categoryKey', 'enabled', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(categoryId);
+      }
+
+      match /buzzerLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'symbolId', 'symbolLabel', 'status', 'createdAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'symbolId', 'symbolLabel', 'categoryKey',
+                           'deviceName', 'pattern', 'status', 'detail', 'createdAt'
+                         ]) &&
+                         isValidBuzzerAlertLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /savedExternalDevices/{deviceId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow create: if isOwner(userId) && isValidId(deviceId) &&
+                         incoming().keys().hasAll(['userId', 'address', 'name', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'address', 'name', 'categoryKey', 'protocolHint',
+                           'lastConnectedAt', 'batteryPercent', 'rssiDbm', 'isPreferredTarget',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedExternalDevice(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(deviceId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSavedExternalDevice(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'address', 'name', 'categoryKey', 'protocolHint',
+                           'lastConnectedAt', 'batteryPercent', 'rssiDbm', 'isPreferredTarget',
+                           'notes', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /musicTracks/{trackId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(trackId);
+        allow create: if isOwner(userId) && isValidId(trackId) &&
+                         incoming().keys().hasAll(['userId', 'trackId', 'title', 'categoryKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'trackId', 'title', 'artist', 'categoryKey', 'sourceType',
+                           'uriOrPath', 'durationMs', 'isFavorite', 'playCount', 'lastPlayedAt',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMusicTrack(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(trackId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidMusicTrack(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'trackId', 'title', 'artist', 'categoryKey', 'sourceType',
+                           'uriOrPath', 'durationMs', 'isFavorite', 'playCount', 'lastPlayedAt',
+                           'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(trackId);
+      }
+
+      match /musicPlaylists/{playlistId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(playlistId);
+        allow create: if isOwner(userId) && isValidId(playlistId) &&
+                         incoming().keys().hasAll(['userId', 'playlistId', 'name', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'playlistId', 'name', 'description', 'categoryKey',
+                           'trackIdsCsv', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMusicPlaylist(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(playlistId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidMusicPlaylist(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'playlistId', 'name', 'description', 'categoryKey',
+                           'trackIdsCsv', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(playlistId);
+      }
+
+      match /spotifyLinks/{linkId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(linkId);
+        allow create: if isOwner(userId) && isValidId(linkId) &&
+                         incoming().keys().hasAll(['userId', 'linkId', 'title', 'spotifyUrl', 'embedUrl', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'linkId', 'title', 'subtitle', 'categoryKey',
+                           'spotifyUrl', 'embedUrl', 'contentType', 'isFavorite',
+                           'isParentApproved', 'playCount', 'lastPlayedAt',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSpotifyLink(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(linkId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSpotifyLink(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'linkId', 'title', 'subtitle', 'categoryKey',
+                           'spotifyUrl', 'embedUrl', 'contentType', 'isFavorite',
+                           'isParentApproved', 'playCount', 'lastPlayedAt', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(linkId);
+      }
+    }
+  }
+}
